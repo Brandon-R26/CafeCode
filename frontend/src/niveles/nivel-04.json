@@ -1,0 +1,44 @@
+{
+  "id": 4,
+  "titulo": "La primera hilera",
+  "concepto": "ciclos",
+  "ancho": 6,
+  "alto": 1,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "casillas": []
+  },
+  "objetivo": "Siembra un cafeto en cada una de las 6 casillas de la hilera, en 4 líneas o menos.",
+  "leccion": [
+    {
+      "titulo": "Repetir sin copiar",
+      "texto": "Si tienes que hacer lo mismo muchas veces, `for` lo repite por ti. `range(5)` significa **5 veces**. Como en el `if`, la línea termina con `:` y lo que se repite va con sangría.",
+      "codigo": "for i in range(5):\n    mover(\"este\")"
+    },
+    {
+      "titulo": "Qué se repite y qué no",
+      "texto": "Todo lo que está corrido 4 espacios debajo del `for` se repite. Lo que vuelve a la orilla izquierda se ejecuta **una sola vez**, cuando el ciclo termina.",
+      "codigo": "for i in range(3):\n    sembrar()       # se repite\n    mover(\"este\")   # se repite\nregar()             # una vez, al final"
+    },
+    {
+      "titulo": "Cuidado con el borde",
+      "texto": "Tu hilera tiene **6 casillas**, pero desde la primera solo puedes moverte **5 veces** antes de chocar con la cerca. Piensa qué pasa en la última vuelta."
+    }
+  ],
+  "codigoInicial": "# Siembra las 6 casillas de la hilera en 4 líneas o menos.\n# Los comentarios no cuentan como líneas.\n\n",
+  "fragmentos": [],
+  "aprendiste": "`for i in range(n):` repite su bloque n veces: escribes menos y el programa hace más.",
+  "funciones": [
+    "mover",
+    "sembrar"
+  ],
+  "maxLineas": 4,
+  "verificador": "primera_hilera",
+  "pistas": [],
+  "granos": 30
+}

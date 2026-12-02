@@ -1,0 +1,72 @@
+{
+  "mover": {
+    "firma": "mover(direccion)",
+    "tipo": "accion",
+    "descripcion": "Mueve a tu trabajador una casilla.",
+    "parametros": [
+      {
+        "nombre": "direccion",
+        "valores": [
+          "norte",
+          "sur",
+          "este",
+          "oeste"
+        ],
+        "nota": "Siempre entre comillas: \"este\"."
+      }
+    ],
+    "ejemplo": "mover(\"este\")"
+  },
+  "sembrar": {
+    "firma": "sembrar()",
+    "tipo": "accion",
+    "descripcion": "Siembra un cafeto en la casilla donde está tu trabajador. Si ya hay uno, es un error.",
+    "ejemplo": "sembrar()"
+  },
+  "regar": {
+    "firma": "regar()",
+    "tipo": "accion",
+    "descripcion": "Riega la casilla donde está tu trabajador; la tierra deja de estar seca.",
+    "ejemplo": "regar()"
+  },
+  "cosechar": {
+    "firma": "cosechar()",
+    "tipo": "accion",
+    "descripcion": "Corta el café maduro de la casilla actual y lo echa al canasto. Cortar un grano verde es un error.",
+    "ejemplo": "cosechar()"
+  },
+  "tierra_seca": {
+    "firma": "tierra_seca()",
+    "tipo": "pregunta",
+    "devuelve": "True o False",
+    "descripcion": "Pregunta si la tierra de la casilla actual necesita agua.",
+    "ejemplo": "if tierra_seca():\n    regar()"
+  },
+  "grano_maduro": {
+    "firma": "grano_maduro()",
+    "tipo": "pregunta",
+    "devuelve": "True o False",
+    "descripcion": "Pregunta si el cafeto de la casilla actual está listo para cosechar.",
+    "ejemplo": "if grano_maduro():\n    cosechar()"
+  },
+  "posicion": {
+    "firma": "posicion()",
+    "tipo": "pregunta",
+    "devuelve": "(x, y)",
+    "descripcion": "Dice en qué casilla está tu trabajador. (0, 0) es la esquina de arriba a la izquierda.",
+    "ejemplo": "print(posicion())"
+  },
+  "canasto": {
+    "firma": "canasto()",
+    "tipo": "pregunta",
+    "devuelve": "un número",
+    "descripcion": "Cuántos cafetos ha cosechado tu trabajador.",
+    "ejemplo": "print(canasto())"
+  },
+  "Trabajador": {
+    "firma": "Trabajador(numero)",
+    "tipo": "clase",
+    "descripcion": "Crea un objeto que controla al trabajador con ese número. Tiene los métodos mover, sembrar, regar, cosechar, tierra_seca, grano_maduro, posicion y canasto.",
+    "ejemplo": "ana = Trabajador(0)\nana.mover(\"este\")\nana.cosechar()"
+  }
+}
