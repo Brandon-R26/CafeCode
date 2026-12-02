@@ -1,0 +1,91 @@
+{
+  "id": 2,
+  "titulo": "La cuenta de la cosecha",
+  "concepto": "variables",
+  "ancho": 5,
+  "alto": 1,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "casillas": [
+      {
+        "x": 1,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      }
+    ]
+  },
+  "objetivo": "Cosecha los 4 cafetos y guarda en la variable quintales cuántos cosechaste: empieza en 0 y súmale 1 cada vez.",
+  "leccion": [
+    {
+      "titulo": "Una cajita con nombre",
+      "texto": "Una **variable** guarda un dato para usarlo después. Se crea escribiendo un nombre, el signo `=` y el valor. Aquí creamos una variable llamada `quintales` que empieza en 0.",
+      "codigo": "quintales = 0"
+    },
+    {
+      "titulo": "El = significa «guarda»",
+      "texto": "En Python, `=` no es «igual que»: significa **guarda esto aquí**. Por eso esta línea tiene sentido: toma lo que vale `quintales`, le suma 1 y guarda el resultado otra vez en `quintales`.",
+      "codigo": "quintales = 0\nquintales = quintales + 1   # ahora vale 1\nquintales = quintales + 1   # ahora vale 2"
+    },
+    {
+      "titulo": "print para mirar",
+      "texto": "`print(...)` muestra un valor debajo de la finca. Úsalo para revisar cuánto vale tu variable mientras trabajas.",
+      "codigo": "quintales = 3\nprint(quintales)   # muestra 3"
+    }
+  ],
+  "codigoInicial": "# Cosecha los 4 cafetos y cuenta en quintales cuántos cosechaste.\nquintales = 0\n\nmover(\"este\")\ncosechar()\nquintales = quintales + 1\n\n# Sigue tú con los otros 3 cafetos...\n",
+  "fragmentos": [
+    {
+      "etiqueta": "➡ este",
+      "codigo": "mover(\"este\")"
+    },
+    {
+      "etiqueta": "🧺 cosechar",
+      "codigo": "cosechar()"
+    },
+    {
+      "etiqueta": "➕ sumar 1",
+      "codigo": "quintales = quintales + 1"
+    },
+    {
+      "etiqueta": "👁 print",
+      "codigo": "print(quintales)"
+    }
+  ],
+  "aprendiste": "Una variable guarda un dato con un nombre. Con `quintales = quintales + 1` cambias su valor usando el que tenía.",
+  "funciones": [
+    "mover",
+    "cosechar"
+  ],
+  "maxLineas": null,
+  "verificador": "cuenta_cosecha",
+  "pistas": [],
+  "granos": 15
+}

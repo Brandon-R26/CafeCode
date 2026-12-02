@@ -1,0 +1,98 @@
+{
+  "id": 1,
+  "titulo": "El primer cafeto",
+  "concepto": "secuencia",
+  "ancho": 5,
+  "alto": 3,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "casillas": []
+  },
+  "marcas": [
+    {
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "objetivo": "Lleva al trabajador a la casilla marcada y siembra ahí un cafeto.",
+  "leccion": [
+    {
+      "titulo": "Tu trabajador obedece órdenes",
+      "texto": "Un **programa** es una lista de órdenes. Python las cumple **una por una, de arriba hacia abajo**. Tu trabajador no adivina: hace exactamente lo que está escrito, ni más ni menos.",
+      "codigo": "mover(\"este\")\nsembrar()"
+    },
+    {
+      "titulo": "Cómo se escribe una orden",
+      "texto": "Una orden lleva el **nombre** de lo que quieres hacer y unos **paréntesis**. Si la orden necesita un dato, va adentro: `mover(\"este\")` quiere decir *muévete hacia el este*. La dirección va **entre comillas** porque es texto. Si la orden no necesita datos, los paréntesis van vacíos, pero van: `sembrar()`.",
+      "codigo": "mover(\"este\")   # orden con un dato\nsembrar()       # orden sin datos"
+    },
+    {
+      "titulo": "Las cuatro direcciones",
+      "texto": "En la finca, el **norte** está arriba, el **sur** abajo, el **este** a la derecha y el **oeste** a la izquierda (mira la brújula). Cada `mover` avanza **una sola casilla**. Lo que va después de `#` es un **comentario**: Python lo ignora, es una nota para ti.",
+      "codigo": "mover(\"norte\")  # arriba\nmover(\"sur\")    # abajo\nmover(\"este\")   # derecha\nmover(\"oeste\")  # izquierda"
+    }
+  ],
+  "codigoInicial": "# Lleva al trabajador hasta la casilla con borde verde\n# y siembra ahí un cafeto.\n# Usa los botones de abajo o escribe las órdenes tú mismo.\n\n",
+  "fragmentos": [
+    {
+      "etiqueta": "⬆ norte",
+      "codigo": "mover(\"norte\")"
+    },
+    {
+      "etiqueta": "⬇ sur",
+      "codigo": "mover(\"sur\")"
+    },
+    {
+      "etiqueta": "➡ este",
+      "codigo": "mover(\"este\")"
+    },
+    {
+      "etiqueta": "⬅ oeste",
+      "codigo": "mover(\"oeste\")"
+    },
+    {
+      "etiqueta": "🌱 sembrar",
+      "codigo": "sembrar()"
+    }
+  ],
+  "guia": [
+    {
+      "apunta": "finca",
+      "texto": "Esta es tu finca. El del sombrero es tu trabajador, y la casilla con borde verde es a donde tiene que llegar."
+    },
+    {
+      "apunta": "brujula",
+      "texto": "La brújula te dice hacia dónde queda cada dirección: norte arriba, este a la derecha."
+    },
+    {
+      "apunta": "fichas",
+      "texto": "Aquí están las órdenes que conoce tu trabajador. Toca una para ver cómo se escribe."
+    },
+    {
+      "apunta": "botones",
+      "texto": "Cada botón escribe una orden de Python en tu programa. Fíjate en lo que aparece en el editor."
+    },
+    {
+      "apunta": "editor",
+      "texto": "Este es tu programa. Puedes usar los botones o escribir aquí directamente."
+    },
+    {
+      "apunta": "ejecutar",
+      "texto": "Cuando esté listo, ejecútalo y mira cómo tu trabajador cumple cada línea."
+    }
+  ],
+  "aprendiste": "Un programa es una lista de órdenes que se cumplen en orden, de arriba hacia abajo. Cada orden lleva paréntesis, y los textos van entre comillas.",
+  "funciones": [
+    "mover",
+    "sembrar"
+  ],
+  "maxLineas": null,
+  "verificador": "primer_cafeto",
+  "pistas": [],
+  "granos": 10
+}

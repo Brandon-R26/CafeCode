@@ -4,6 +4,7 @@
 // Requiere Skulpt cargado como global `Sk` (skulpt.min.js + skulpt-stdlib.js).
 
 import * as F from "./finca.js";
+import { verificadores } from "../niveles/verificadores.js";
 
 export const LIMITE_MS = 2000;
 export const MAX_ACCIONES = 1000;
@@ -15,6 +16,13 @@ const NOMBRES_FINCA = [
   "mover", "sembrar", "regar", "cosechar",
   "tierra_seca", "grano_maduro", "posicion", "canasto",
 ];
+
+// Cuenta las líneas que cuentan para maxLineas: ni vacías ni solo comentario.
+export function contarLineas(codigo) {
+  return codigo
+    .split(/\r?\n/)
+    .filter((l) => l.trim() !== "" && !l.trim().startsWith("#")).length;
+}
 
 function sk() {
   const S = globalThis.Sk;
@@ -159,14 +167,27 @@ function traducirError(Sk, e, corrida) {
   return { tipo: "ErrorInterno", linea, mensaje: String(e?.message ?? e) };
 }
 
-/**
- * Ejecuta el código del estudiante en un nivel y devuelve las acciones que generó.
- * Todavía no decide si el nivel se superó: eso llega con los verificadores.
- */
-export async function ejecutar(codigo, nivel) {
-  const Sk = sk();
+// Herramientas para que los verificadores revisen variables, funciones y clases
+// del estudiante sin tocar Skulpt.
+function contexto(Sk, globales) {
+  const obtener = (n) => (globales && n in globales ? globales[n] : undefined);
+  return {
+    valor(nombre) {
+      const v = obtener(nombre);
+      if (v === undefined) return undefined;
+      try {
+        return Sk.ffi.remapToJs(v);
+      } catch {
+        return undefined;
+      }
+    },
+  };
+}
+
+// Corre el código una vez sobre un estado inicial.
+async function correrUna(Sk, codigo, nivel, estadoInicial) {
   const corrida = {
-    finca: F.crearFinca(nivel.ancho, nivel.alto, nivel.estadoInicial),
+    finca: F.crearFinca(nivel.ancho, nivel.alto, estadoInicial),
     acciones: [],
     linea: null,
     salida: "",
@@ -175,13 +196,23 @@ export async function ejecutar(codigo, nivel) {
   configurar(Sk, corrida);
   instalarFunciones(Sk, corrida, nivel.funciones ?? []);
 
+  let globales = null;
   let error = null;
   try {
-    await Sk.misceval.asyncToPromise(() =>
+    const mod = await Sk.misceval.asyncToPromise(() =>
       Sk.importMainWithBody(ARCHIVO_ESTUDIANTE, false, codigo, true),
     );
+    globales = mod.$d;
   } catch (e) {
     error = traducirError(Sk, e, corrida);
+  }
+
+  // Sin verificador (modo libre) no se decide nada: exito queda en null.
+  let veredicto = { exito: nivel.verificador ? false : null, motivo: null };
+  if (!error && nivel.verificador) {
+    const verificar = verificadores[nivel.verificador];
+    if (!verificar) throw new Error(`El nivel ${nivel.id} usa un verificador que no existe: ${nivel.verificador}`);
+    veredicto = verificar(F.exportarEstado(corrida.finca), contexto(Sk, globales), nivel);
   }
 
   return {
@@ -189,5 +220,48 @@ export async function ejecutar(codigo, nivel) {
     estadoFinal: F.exportarEstado(corrida.finca),
     salida: corrida.salida,
     error,
+    ...veredicto,
+  };
+}
+
+/**
+ * Ejecuta el código del estudiante en un nivel.
+ * Si el nivel trae `variantes`, el código se corre también sobre cada una: así no
+ * se puede pasar el nivel escribiendo las posiciones de memoria.
+ * Lo que se anima (acciones, estadoFinal) es siempre la finca principal.
+ */
+export async function ejecutar(codigo, nivel) {
+  const Sk = sk();
+  const lineas = contarLineas(codigo);
+  const principal = await correrUna(Sk, codigo, nivel, nivel.estadoInicial);
+
+  let { exito, motivo } = principal;
+
+  if (exito) {
+    for (const variante of nivel.variantes ?? []) {
+      const r = await correrUna(Sk, codigo, nivel, variante);
+      if (!r.exito) {
+        exito = false;
+        motivo =
+          "Tu código funcionó en esta finca, pero no en otra parecida. " +
+          "Revisa que no dependa de dónde están las matas: usa las consultas.";
+        break;
+      }
+    }
+  }
+
+  if (exito && nivel.maxLineas && lineas > nivel.maxLineas) {
+    exito = false;
+    motivo = `Lo lograste, pero usaste ${lineas} líneas y el máximo es ${nivel.maxLineas}.`;
+  }
+
+  return {
+    acciones: principal.acciones,
+    estadoFinal: principal.estadoFinal,
+    salida: principal.salida,
+    exito,
+    motivo,
+    lineas,
+    error: principal.error,
   };
 }

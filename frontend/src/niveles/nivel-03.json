@@ -1,0 +1,182 @@
+{
+  "id": 3,
+  "titulo": "Solo lo maduro",
+  "concepto": "condicionales",
+  "ancho": 6,
+  "alto": 1,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "casillas": [
+      {
+        "x": 1,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": false,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": false,
+        "seca": false
+      }
+    ]
+  },
+  "variantes": [
+    {
+      "trabajadores": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "casillas": [
+        {
+          "x": 1,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        }
+      ]
+    },
+    {
+      "trabajadores": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "casillas": [
+        {
+          "x": 1,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        }
+      ]
+    }
+  ],
+  "objetivo": "Recorre la hilera y cosecha solo los cafetos maduros. Cortar un grano verde es un error. Ojo: la finca cambia cada vez.",
+  "leccion": [
+    {
+      "titulo": "Preguntarle a la finca",
+      "texto": "Algunas funciones no hacen nada en la finca: **responden una pregunta**. `grano_maduro()` responde `True` (verdadero) si el cafeto donde está tu trabajador está maduro, o `False` (falso) si todavía está verde.",
+      "codigo": "print(grano_maduro())   # True o False"
+    },
+    {
+      "titulo": "if: hazlo solo si…",
+      "texto": "`if` ejecuta un bloque **solo si** la pregunta responde `True`. Dos detalles que Python exige: la línea del `if` termina con **dos puntos** `:`, y lo que va adentro está **corrido 4 espacios** (sangría).",
+      "codigo": "if grano_maduro():\n    cosechar()"
+    },
+    {
+      "titulo": "Esta finca cambia",
+      "texto": "Cada vez que ejecutas, tu código también se prueba en otras fincas con los cafetos maduros en otros lugares. No sirve memorizar dónde están: hay que **preguntar en cada casilla**."
+    }
+  ],
+  "codigoInicial": "# Recorre la hilera y cosecha SOLO los cafetos maduros.\n# Cortar un grano verde es un error.\nmover(\"este\")\nif grano_maduro():\n    cosechar()\n\n# Sigue con las otras 4 casillas...\n",
+  "fragmentos": [
+    {
+      "etiqueta": "➡ este",
+      "codigo": "mover(\"este\")"
+    },
+    {
+      "etiqueta": "❓ si está maduro, cosechar",
+      "codigo": "if grano_maduro():\n    cosechar()"
+    }
+  ],
+  "aprendiste": "`if` ejecuta su bloque solo cuando la condición es verdadera. La línea del if termina en `:` y lo de adentro lleva sangría.",
+  "funciones": [
+    "mover",
+    "cosechar",
+    "grano_maduro"
+  ],
+  "maxLineas": null,
+  "verificador": "solo_lo_maduro",
+  "pistas": [],
+  "granos": 20
+}
