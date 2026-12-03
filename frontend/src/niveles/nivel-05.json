@@ -1,0 +1,125 @@
+{
+  "id": 5,
+  "titulo": "Jornada completa",
+  "concepto": "funciones",
+  "ancho": 4,
+  "alto": 3,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "casillas": [
+      {
+        "x": 0,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      }
+    ]
+  },
+  "objetivo": "Cosecha las 3 hileras. Define con def una función que coseche una hilera y úsala, en 12 líneas o menos.",
+  "leccion": [
+    {
+      "titulo": "Enséñale una orden nueva",
+      "texto": "Con `def` creas tu **propia función**: le pones un nombre y le enseñas qué hacer. Definirla no hace nada todavía; se ejecuta cuando la **llamas** por su nombre.",
+      "codigo": "def dos_al_sur():\n    mover(\"sur\")\n    mover(\"sur\")\n\ndos_al_sur()   # aquí se ejecuta"
+    },
+    {
+      "titulo": "Parámetros",
+      "texto": "Una función puede recibir datos. Aquí `direccion` es un **parámetro**: toma el valor que le das al llamarla. Así la misma función sirve para ir a cualquier lado.",
+      "codigo": "def avanzar_dos(direccion):\n    mover(direccion)\n    mover(direccion)\n\navanzar_dos(\"este\")\navanzar_dos(\"oeste\")"
+    }
+  ],
+  "codigoInicial": "# Cosecha las 3 hileras (12 líneas o menos).\n# Define una función que coseche UNA hilera y úsala tres veces.\n\ndef cosechar_hilera(direccion):\n    cosechar()\n    # completa: avanza y cosecha el resto de la hilera\n\n",
+  "fragmentos": [],
+  "aprendiste": "`def` crea una función reutilizable, y los parámetros permiten que haga lo mismo con datos distintos.",
+  "funciones": [
+    "mover",
+    "cosechar"
+  ],
+  "maxLineas": 12,
+  "verificador": "jornada_completa",
+  "pistas": [],
+  "granos": 40
+}

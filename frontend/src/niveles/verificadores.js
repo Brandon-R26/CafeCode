@@ -4,6 +4,7 @@
 //   estado — estadoFinal (formato de docs/contrato.md)
 //   ctx    — herramientas para revisar el programa del estudiante:
 //              ctx.valor(nombre)                  valor de una variable global, ya en JS
+//              ctx.funcionesDefinidas()           nombres de las funciones hechas con def
 //   nivel  — la definición del nivel
 // y devuelve { exito, motivo }. `motivo` explica por qué no se superó (o null).
 
@@ -62,6 +63,32 @@ export const verificadores = {
     if (!hileraCompleta(estado, nivel, 0, (c) => c.planta)) {
       return falla("Hay casillas de la hilera sin cafeto.");
     }
+    return ok();
+  },
+
+  // Nivel 5 — funciones
+  jornada_completa(estado, ctx) {
+    const pendientes = quedanMaduros(estado);
+    if (pendientes > 0) return falla(`Todavía quedan ${pendientes} cafetos maduros sin cosechar.`);
+    if (ctx.funcionesDefinidas().length === 0) {
+      return falla("Cosechaste todo, pero este nivel pide definir una función con def.");
+    }
+    return ok();
+  },
+
+  // Nivel 6 — listas (con variantes). Nadie cosecha aquí, así que el estado final
+  // tiene la misma madurez que el inicial.
+  inventario(estado, ctx, nivel) {
+    const inv = ctx.valor("inventario");
+    if (!Array.isArray(inv)) return falla("No encontré la lista inventario.");
+    const c = celdas(estado);
+    const esperado = [];
+    for (let x = 0; x < nivel.ancho; x++) esperado.push(Boolean(c.en(x, 0).maduro));
+    if (inv.length !== esperado.length) {
+      return falla(`inventario tiene ${inv.length} elementos y la hilera tiene ${esperado.length} cafetos.`);
+    }
+    const i = inv.findIndex((v, k) => v !== esperado[k]);
+    if (i !== -1) return falla(`El elemento ${i} de inventario no coincide con el cafeto de esa casilla.`);
     return ok();
   },
 };
