@@ -38,6 +38,22 @@ quintales = quintales + 1`,
     sembrar()
     mover("este")
 sembrar()`,
+  5: `def cosechar_hilera(direccion):
+    cosechar()
+    for i in range(3):
+        mover(direccion)
+        cosechar()
+
+cosechar_hilera("este")
+mover("sur")
+cosechar_hilera("oeste")
+mover("sur")
+cosechar_hilera("este")`,
+  6: `inventario = []
+for i in range(6):
+    inventario.append(grano_maduro())
+    if i < 5:
+        mover("este")`,
 };
 
 for (const [n, codigo] of Object.entries(SOLUCIONES)) {
@@ -156,4 +172,21 @@ test("contarLineas ignora vacías y comentarios", () => {
   assert.equal(contarLineas("# hola\n\nmover('este')\n   \n  sembrar()  # x\n"), 2);
 });
 
+test("nivel 5: cosechar todo sin def no basta", async () => {
+  const sinDef = `for y in range(3):
+    cosechar()
+    for i in range(3):
+        mover("este" if y % 2 == 0 else "oeste")
+        cosechar()
+    if y < 2:
+        mover("sur")`;
+  const r = await ejecutar(sinDef, nivel(5));
+  assert.equal(r.exito, false);
+  assert.match(r.motivo, /def/);
+});
+
+test("nivel 6: un inventario con otro orden no pasa", async () => {
+  const r = await ejecutar(SOLUCIONES[6] + "\ninventario.reverse()", nivel(6));
+  assert.equal(r.exito, false);
+});
 

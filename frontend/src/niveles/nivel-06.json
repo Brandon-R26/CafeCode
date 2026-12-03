@@ -1,0 +1,137 @@
+{
+  "id": 6,
+  "titulo": "El inventario",
+  "concepto": "listas",
+  "ancho": 6,
+  "alto": 1,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "casillas": [
+      {
+        "x": 0,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": false,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": false,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": false,
+        "seca": false
+      }
+    ]
+  },
+  "variantes": [
+    {
+      "trabajadores": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "casillas": [
+        {
+          "x": 0,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": false,
+          "seca": false
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "planta": "cafeto",
+          "maduro": true,
+          "seca": false
+        }
+      ]
+    }
+  ],
+  "objetivo": "Recorre la hilera y guarda en la lista inventario si cada cafeto está maduro (True) o no (False), en orden.",
+  "leccion": [
+    {
+      "titulo": "Una lista guarda muchos datos",
+      "texto": "Una **lista** guarda varios valores en orden, entre corchetes. Se empieza vacía con `[]` y `.append(valor)` agrega un valor al final.",
+      "codigo": "notas = []\nnotas.append(True)\nnotas.append(False)\nprint(notas)   # [True, False]"
+    },
+    {
+      "titulo": "Guardar lo que responde la finca",
+      "texto": "Puedes guardar directamente la respuesta de una pregunta: `inventario.append(grano_maduro())` agrega `True` o `False` según el cafeto donde estés.",
+      "codigo": "inventario = []\ninventario.append(grano_maduro())"
+    }
+  ],
+  "codigoInicial": "# Anota en la lista inventario si cada cafeto está maduro (True) o no (False),\n# en el orden de la hilera.\ninventario = []\n\n",
+  "fragmentos": [],
+  "aprendiste": "Las listas guardan varios valores en orden, y `.append()` agrega uno al final.",
+  "funciones": [
+    "mover",
+    "grano_maduro"
+  ],
+  "maxLineas": null,
+  "verificador": "inventario",
+  "pistas": [],
+  "granos": 40
+}

@@ -181,6 +181,11 @@ function contexto(Sk, globales) {
         return undefined;
       }
     },
+    funcionesDefinidas() {
+      return Object.keys(globales ?? {}).filter(
+        (n) => !n.startsWith("__") && globales[n] instanceof Sk.builtin.func,
+      );
+    },
   };
 }
 
