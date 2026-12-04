@@ -10,12 +10,36 @@ export const LIMITE_MS = 2000;
 export const MAX_ACCIONES = 1000;
 
 const ARCHIVO_ESTUDIANTE = "estudiante";
+const ARCHIVO_PRELUDIO = "finca_base";
 
 // Todo lo que la finca puede poner a disposición del estudiante.
 const NOMBRES_FINCA = [
   "mover", "sembrar", "regar", "cosechar",
-  "tierra_seca", "grano_maduro", "posicion", "canasto",
+  "tierra_seca", "grano_maduro", "posicion", "canasto", "Trabajador",
 ];
+
+// Clase base para los niveles de POO. Cada método llama a la función de la finca
+// pasando el número de trabajador, así cada objeto controla a su propio trabajador.
+const PRELUDIO = `class Trabajador:
+    def __init__(self, numero=0):
+        self.numero = numero
+    def mover(self, direccion):
+        mover(direccion, self.numero)
+    def sembrar(self):
+        sembrar(self.numero)
+    def regar(self):
+        regar(self.numero)
+    def cosechar(self):
+        cosechar(self.numero)
+    def tierra_seca(self):
+        return tierra_seca(self.numero)
+    def grano_maduro(self):
+        return grano_maduro(self.numero)
+    def posicion(self):
+        return posicion(self.numero)
+    def canasto(self):
+        return canasto(self.numero)
+`;
 
 // Cuenta las líneas que cuentan para maxLineas: ni vacías ni solo comentario.
 export function contarLineas(codigo) {
@@ -112,8 +136,10 @@ function instalarFunciones(Sk, corrida, permitidas) {
     }),
   };
 
+  // Trabajador necesita las funciones internas aunque el nivel no las muestre.
+  const usaClase = permitidas.includes("Trabajador");
   for (const [nombre, fn] of Object.entries(funciones)) {
-    if (permitidas.includes(nombre)) Sk.builtins[nombre] = fn;
+    if (usaClase || permitidas.includes(nombre)) Sk.builtins[nombre] = fn;
   }
 }
 
@@ -169,7 +195,7 @@ function traducirError(Sk, e, corrida) {
 
 // Herramientas para que los verificadores revisen variables, funciones y clases
 // del estudiante sin tocar Skulpt.
-function contexto(Sk, globales) {
+function contexto(Sk, globales, claseTrabajador) {
   const obtener = (n) => (globales && n in globales ? globales[n] : undefined);
   return {
     valor(nombre) {
@@ -186,6 +212,11 @@ function contexto(Sk, globales) {
         (n) => !n.startsWith("__") && globales[n] instanceof Sk.builtin.func,
       );
     },
+    esSubclaseDeTrabajador(nombre) {
+      const c = obtener(nombre);
+      if (!claseTrabajador || !(c instanceof Sk.builtin.type) || c === claseTrabajador) return false;
+      return Sk.misceval.isTrue(Sk.builtin.issubclass(c, claseTrabajador));
+    },
   };
 }
 
@@ -200,6 +231,15 @@ async function correrUna(Sk, codigo, nivel, estadoInicial) {
   };
   configurar(Sk, corrida);
   instalarFunciones(Sk, corrida, nivel.funciones ?? []);
+
+  let claseTrabajador = null;
+  if ((nivel.funciones ?? []).includes("Trabajador")) {
+    const base = await Sk.misceval.asyncToPromise(() =>
+      Sk.importMainWithBody(ARCHIVO_PRELUDIO, false, PRELUDIO, true),
+    );
+    claseTrabajador = base.$d.Trabajador;
+    Sk.builtins.Trabajador = claseTrabajador;
+  }
 
   let globales = null;
   let error = null;
@@ -217,7 +257,7 @@ async function correrUna(Sk, codigo, nivel, estadoInicial) {
   if (!error && nivel.verificador) {
     const verificar = verificadores[nivel.verificador];
     if (!verificar) throw new Error(`El nivel ${nivel.id} usa un verificador que no existe: ${nivel.verificador}`);
-    veredicto = verificar(F.exportarEstado(corrida.finca), contexto(Sk, globales), nivel);
+    veredicto = verificar(F.exportarEstado(corrida.finca), contexto(Sk, globales, claseTrabajador), nivel);
   }
 
   return {

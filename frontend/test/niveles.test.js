@@ -54,6 +54,29 @@ for i in range(6):
     inventario.append(grano_maduro())
     if i < 5:
         mover("este")`,
+  7: `cuadrilla = [Trabajador(0), Trabajador(1)]
+for t in cuadrilla:
+    t.cosechar()
+    for i in range(4):
+        t.mover("este")
+        t.cosechar()`,
+  8: `class Sembrador(Trabajador):
+    def jornada(self):
+        for i in range(5):
+            self.sembrar()
+            self.regar()
+            if i < 4:
+                self.mover("este")
+
+class Cortador(Trabajador):
+    def jornada(self):
+        for i in range(5):
+            self.cosechar()
+            if i < 4:
+                self.mover("este")
+
+Sembrador(0).jornada()
+Cortador(1).jornada()`,
 };
 
 for (const [n, codigo] of Object.entries(SOLUCIONES)) {
@@ -190,3 +213,14 @@ test("nivel 6: un inventario con otro orden no pasa", async () => {
   assert.equal(r.exito, false);
 });
 
+test("en POO, cada acción dice qué trabajador la hizo y la línea del estudiante", async () => {
+  const r = await ejecutar(SOLUCIONES[7], nivel(7));
+  assert.deepEqual(new Set(r.acciones.map((a) => a.quien)), new Set([0, 1]));
+  assert.equal(r.acciones[0].linea, 3); // t.cosechar(), no una línea de la clase Trabajador
+  assert.deepEqual(r.estadoFinal.trabajadores.map((t) => t.canasto), [5, 5]);
+});
+
+test("nivel 8: sin herencia no pasa", async () => {
+  const r = await ejecutar(SOLUCIONES[8].replace("class Cortador(Trabajador):", "class Cortador:"), nivel(8));
+  assert.equal(r.exito, false);
+});

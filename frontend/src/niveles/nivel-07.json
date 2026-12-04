@@ -1,0 +1,114 @@
+{
+  "id": 7,
+  "titulo": "La cuadrilla",
+  "concepto": "clases y objetos",
+  "ancho": 5,
+  "alto": 2,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "casillas": [
+      {
+        "x": 0,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      }
+    ]
+  },
+  "objetivo": "Tienes dos trabajadores. Crea los objetos Trabajador(0) y Trabajador(1) y haz que cada uno coseche su hilera, en 8 líneas o menos.",
+  "leccion": [
+    {
+      "titulo": "Objetos: cada uno con lo suyo",
+      "texto": "Ahora tienes **dos** trabajadores. `Trabajador(0)` crea un **objeto** que controla al trabajador 0. Un objeto tiene sus propias órdenes, llamadas **métodos**, y se usan con un punto: `objeto.metodo()`.",
+      "codigo": "ana = Trabajador(0)\nluis = Trabajador(1)\nana.mover(\"este\")\nluis.cosechar()"
+    },
+    {
+      "titulo": "Una lista de objetos",
+      "texto": "Los objetos también caben en una lista, y un `for` puede darle la misma orden a cada uno.",
+      "codigo": "for t in [ana, luis]:\n    t.cosechar()"
+    }
+  ],
+  "codigoInicial": "# Cada trabajador cosecha su propia hilera (8 líneas o menos).\ncuadrilla = [Trabajador(0), Trabajador(1)]\n\n",
+  "fragmentos": [],
+  "aprendiste": "Un objeto agrupa datos y métodos. Cada Trabajador controla a su propio trabajador, y sus métodos se usan con `objeto.metodo()`.",
+  "funciones": [
+    "Trabajador"
+  ],
+  "maxLineas": 8,
+  "verificador": "cuadrilla",
+  "pistas": [],
+  "granos": 50
+}

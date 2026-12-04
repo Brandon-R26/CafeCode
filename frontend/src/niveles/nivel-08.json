@@ -1,0 +1,118 @@
+{
+  "id": 8,
+  "titulo": "Trabajadores especializados",
+  "concepto": "herencia",
+  "ancho": 5,
+  "alto": 2,
+  "estadoInicial": {
+    "trabajadores": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "casillas": [
+      {
+        "x": 0,
+        "y": 0,
+        "planta": null,
+        "maduro": false,
+        "seca": true
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "planta": null,
+        "maduro": false,
+        "seca": true
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "planta": null,
+        "maduro": false,
+        "seca": true
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "planta": null,
+        "maduro": false,
+        "seca": true
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "planta": null,
+        "maduro": false,
+        "seca": true
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "planta": "cafeto",
+        "maduro": true,
+        "seca": false
+      }
+    ]
+  },
+  "objetivo": "Crea las clases Sembrador y Cortador, que heredan de Trabajador, cada una con un método jornada(). El Sembrador siembra y riega la hilera 0; el Cortador cosecha la hilera 1. Luego crea uno de cada uno y llama a su jornada().",
+  "leccion": [
+    {
+      "titulo": "Clases: el molde",
+      "texto": "`Trabajador` es una **clase**: el molde con el que se crean los objetos. Tú puedes crear una clase nueva **a partir de otra**.",
+      "codigo": "class Sembrador(Trabajador):\n    def jornada(self):\n        self.sembrar()"
+    },
+    {
+      "titulo": "Heredar",
+      "texto": "`class Sembrador(Trabajador):` significa que un Sembrador **ya sabe todo** lo que sabe un Trabajador (mover, sembrar, regar, cosechar…) y además lo que tú le agregues. Dentro de la clase, `self` es el propio trabajador: `self.mover(\"este\")`."
+    },
+    {
+      "titulo": "Usar tu clase",
+      "texto": "Se crea y se usa igual que un Trabajador, pero ahora también entiende tu método nuevo.",
+      "codigo": "s = Sembrador(0)\ns.jornada()"
+    }
+  ],
+  "codigoInicial": "# El Sembrador siembra y riega la hilera 0; el Cortador cosecha la hilera 1.\nclass Sembrador(Trabajador):\n    def jornada(self):\n        pass  # completa\n\nclass Cortador(Trabajador):\n    def jornada(self):\n        pass  # completa\n\nSembrador(0).jornada()\nCortador(1).jornada()\n",
+  "fragmentos": [],
+  "aprendiste": "Una clase hija hereda todo lo de la clase madre y agrega lo suyo: así se reutiliza código sin copiarlo.",
+  "funciones": [
+    "Trabajador"
+  ],
+  "maxLineas": null,
+  "verificador": "especialistas",
+  "pistas": [],
+  "granos": 60
+}
