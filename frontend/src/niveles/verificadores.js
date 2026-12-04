@@ -5,6 +5,7 @@
 //   ctx    — herramientas para revisar el programa del estudiante:
 //              ctx.valor(nombre)                  valor de una variable global, ya en JS
 //              ctx.funcionesDefinidas()           nombres de las funciones hechas con def
+//              ctx.esSubclaseDeTrabajador(nombre) ¿la clase hereda de Trabajador?
 //   nivel  — la definición del nivel
 // y devuelve { exito, motivo }. `motivo` explica por qué no se superó (o null).
 
@@ -89,6 +90,29 @@ export const verificadores = {
     }
     const i = inv.findIndex((v, k) => v !== esperado[k]);
     if (i !== -1) return falla(`El elemento ${i} de inventario no coincide con el cafeto de esa casilla.`);
+    return ok();
+  },
+
+  // Nivel 7 — clases y objetos
+  cuadrilla(estado, ctx, nivel) {
+    const pendientes = quedanMaduros(estado);
+    if (pendientes > 0) return falla(`Todavía quedan ${pendientes} cafetos maduros sin cosechar.`);
+    const flojo = estado.trabajadores.findIndex((t) => t.canasto !== nivel.ancho);
+    if (flojo !== -1) return falla(`Cada trabajador tiene que cosechar su propia hilera; revisa al trabajador ${flojo}.`);
+    return ok();
+  },
+
+  // Nivel 8 — herencia
+  especialistas(estado, ctx, nivel) {
+    for (const nombre of ["Sembrador", "Cortador"]) {
+      if (!ctx.esSubclaseDeTrabajador(nombre)) return falla(`Falta la clase ${nombre}, que debe heredar de Trabajador.`);
+    }
+    if (!hileraCompleta(estado, nivel, 0, (c) => c.planta && !c.seca)) {
+      return falla("La hilera 0 tiene que quedar sembrada y regada.");
+    }
+    if (!hileraCompleta(estado, nivel, 1, (c) => c.planta && !c.maduro)) {
+      return falla("La hilera 1 tiene que quedar cosechada.");
+    }
     return ok();
   },
 };
