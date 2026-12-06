@@ -12,3 +12,15 @@ src/
 ├── niveles/    # parte 2: definición de cada nivel (JSON) y sus verificadores
 └── ui/         # parte 1: editor CodeMirror, menús, ranking
 ```
+
+## Correrlo
+
+```
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm test         # pruebas de la simulación de la finca
+```
+
+El progreso (niveles superados y granos) se guarda por ahora en `localStorage`, hasta que
+exista la API de la parte 3. Para empezar de cero: `localStorage.removeItem("cafecode.progreso")`.
