@@ -1,0 +1,19 @@
+{
+  "name": "cafecode-backend",
+  "version": "0.1.0",
+  "description": "API REST, tutor de IA y base de datos de CafeCode (parte 3)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
