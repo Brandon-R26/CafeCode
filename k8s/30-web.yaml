@@ -1,0 +1,45 @@
+# 3. Frontend (partes 1 y 2): el juego compilado con Vite y servido con nginx.
+# nginx también reenvía /api al Service "cafecode-api", así el navegador habla con un solo
+# origen (http://localhost:30090) y no hay problemas de CORS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cafecode-web
+  namespace: cafecode
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cafecode-web
+  template:
+    metadata:
+      labels:
+        app: cafecode-web
+    spec:
+      containers:
+        - name: web
+          image: brandonr26/cafecode-web:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+# Service NodePort: el juego queda en http://localhost:30090.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cafecode-web
+  namespace: cafecode
+spec:
+  type: NodePort
+  selector:
+    app: cafecode-web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30090

@@ -1,0 +1,16 @@
+# Configuración de la API que no es secreta (backend/src/config.js la lee de variables de entorno).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cafecode-config
+  namespace: cafecode
+data:
+  PORT: "3000"
+  # Los niveles (JSON de la parte 2) van dentro de la imagen de la API, en esta carpeta.
+  NIVELES_DIR: /app/niveles
+  TOTAL_NIVELES: "8"
+  # El navegador entra por el frontend (NodePort 30090); la API también se puede abrir
+  # directo en el 30091 para ver el Swagger.
+  CORS_ORIGIN: http://localhost:30090
+  # Proveedor del tutor de IA: groq o gemini. Vacío = solo diccionario de errores y pistas.
+  TUTOR_PROVIDER: ""
