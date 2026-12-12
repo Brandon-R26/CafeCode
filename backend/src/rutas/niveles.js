@@ -1,5 +1,6 @@
 import express from "express";
 import { asincrono, ErrorHttp, idDeRuta } from "../util/http.js";
+import { pistasDesbloqueadas } from "../progreso.js";
 
 export function rutasNiveles({ db, auth }) {
   const r = express.Router();
@@ -26,12 +27,7 @@ export function rutasNiveles({ db, auth }) {
     const id = idDeRuta(req.params.id);
     const { rows } = await db.query("SELECT * FROM niveles WHERE id=$1", [id]);
     if (!rows[0]) throw new ErrorHttp(404, "Ese nivel no existe.");
-    let pistas = [];
-    if (req.usuarioId) {
-      const usadas = await db.query(
-        "SELECT indice FROM pistas_usadas WHERE usuario_id=$1 AND nivel_id=$2 ORDER BY indice", [req.usuarioId, id]);
-      pistas = usadas.rows.map((u) => rows[0].pistas[u.indice]).filter(Boolean);
-    }
+    const pistas = req.usuarioId ? await pistasDesbloqueadas(db, req.usuarioId, id, rows[0].pistas) : [];
     res.json({ ...rows[0].definicion, pistas, totalPistas: rows[0].pistas.length });
   }));
 

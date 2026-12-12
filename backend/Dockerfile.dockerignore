@@ -1,0 +1,10 @@
+# Se aplica al construir backend/Dockerfile desde la raíz del repo.
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+.git
+k8s
+docs
+frontend/node_modules
+frontend/dist

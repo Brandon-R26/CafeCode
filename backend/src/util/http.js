@@ -15,6 +15,9 @@ export function entero(valor, { min = 0, max = Number.MAX_SAFE_INTEGER, nombre =
   return valor;
 }
 
+/** Valida un `nivelId` recibido en el cuerpo de una petición. */
+export const nivelIdDe = (valor) => entero(valor, { min: 1, nombre: "nivelId" });
+
 export function idDeRuta(texto, nombre = "id") {
   const n = Number(texto);
   if (!Number.isInteger(n) || n < 1) throw new ErrorHttp(400, `${nombre} no es válido.`);
