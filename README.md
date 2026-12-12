@@ -11,6 +11,7 @@ Proyecto de **Desarrollo de Aplicaciones de Vanguardia** (CCC413), UNITEC, Q4 20
 
 - [Plan del proyecto](docs/PLAN.md) — partes, responsables, calendario y reglas de trabajo.
 - [Contrato entre el intérprete y el juego](docs/contrato.md) — formato de acciones y niveles.
+- [Especificación de la API (OpenAPI)](docs/openapi.yaml) — también visible en Swagger al correr el backend.
 
 ## Estructura
 
@@ -20,6 +21,15 @@ CafeCode/
 ├── backend/    # Node.js + Express + PostgreSQL + tutor de IA (parte 3)
 └── docs/
 ```
+
+## Cómo correr el backend
+
+```bash
+cp .env.example .env          # llena los valores
+docker compose up --build     # API + PostgreSQL
+```
+
+Swagger en <http://localhost:3000/api/docs>. Detalles en [backend/README.md](backend/README.md).
 
 ## Equipo
 

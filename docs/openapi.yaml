@@ -1,0 +1,708 @@
+# Generado con backend/scripts/exportar-openapi.mjs; no editar a mano.
+openapi: "3.0.3"
+info:
+  title: "CafeCode API"
+  version: "0.1.0"
+  description: "API de CafeCode (parte 3): usuarios, niveles, progreso, granos, ranking y tutor de IA.\n\nPara probar los endpoints protegidos: crea un usuario (`POST /usuarios`), copia el `token` y pégalo en **Authorize**."
+servers:
+  - url: "/api"
+tags:
+  - name: Usuarios
+  - name: Niveles
+  - name: Progreso
+  - name: Granos
+  - name: Ranking
+  - name: Tutor
+  - name: Sistema
+paths:
+  "/salud":
+    get:
+      tags:
+        - Sistema
+      summary: "Estado de la API y de la base de datos"
+      responses:
+        "200":
+          description: "Todo bien"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    example: ok
+        "503":
+          description: "Base de datos no disponible"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/usuarios":
+    post:
+      tags:
+        - Usuarios
+      summary: "Registrar un usuario"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Registro"
+      responses:
+        "201":
+          description: "Usuario creado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Sesion"
+        "400":
+          description: "Datos inválidos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Nombre o correo ya existen"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/usuarios/login":
+    post:
+      tags:
+        - Usuarios
+      summary: "Iniciar sesión"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Login"
+      responses:
+        "200":
+          description: "Sesión iniciada"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Sesion"
+        "401":
+          description: "Credenciales incorrectas"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/usuarios/me":
+    get:
+      tags:
+        - Usuarios
+      summary: "Mi perfil, granos e insignias"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Perfil
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Perfil"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/niveles":
+    get:
+      tags:
+        - Niveles
+      summary: "Lista de niveles para el mapa (con token incluye bloqueado/completado)"
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Niveles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/NivelResumen"
+  "/niveles/{id}":
+    get:
+      tags:
+        - Niveles
+      summary: "Un nivel en el formato del contrato"
+      description: "`pistas` trae solo las pistas que el usuario ya desbloqueó (vacío sin token). `totalPistas` dice cuántas existen."
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Nivel
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Nivel"
+        "404":
+          description: "No existe"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/usuarios/{id}":
+    get:
+      tags:
+        - Usuarios
+      summary: "Consultar un estudiante y sus granos"
+      security:
+        - bearerAuth: []
+      description: "El correo solo aparece si consultas tu propia cuenta."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Estudiante
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Usuario"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "No existe"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/usuarios/{id}/progreso":
+    get:
+      tags:
+        - Progreso
+      summary: "Ver los niveles que el estudiante ha jugado"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Progreso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Progreso"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "No es tu cuenta"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      tags:
+        - Progreso
+      summary: "Registrar que superó un nivel y sumar los granos"
+      description: "Suma los granos del nivel solo la primera vez que se supera. Con `exito: false` solo cuenta el intento. Si el nivel anterior no está completado responde 403."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Resultado"
+      responses:
+        "200":
+          description: "Progreso registrado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ResultadoGuardado"
+        "400":
+          description: "Datos inválidos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Nivel bloqueado o cuenta ajena"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "No existe el nivel"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/granos":
+    get:
+      tags:
+        - Granos
+      summary: "Mi saldo y mis últimos movimientos"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Saldo
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Granos"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/ranking":
+    get:
+      tags:
+        - Ranking
+      summary: "Ranking por eficiencia"
+      description: "Ordena por niveles completados (más es mejor), luego acciones acumuladas (menos es mejor) y luego granos ganados."
+      parameters:
+        - name: limite
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Ranking
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Puesto"
+  "/tutor/consulta":
+    post:
+      tags:
+        - Tutor
+      summary: "Pedir ayuda al tutor"
+      description: "Intenta con el LLM; si falla o no está configurado, responde con el diccionario de errores y las pistas (`fuente: respaldo`). Límite: 10 por minuto."
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ConsultaTutor"
+      responses:
+        "200":
+          description: "Respuesta del tutor"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RespuestaTutor"
+        "400":
+          description: "Datos inválidos"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "No autenticado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "No existe el nivel"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Demasiadas consultas"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/tutor/pista":
+    post:
+      tags:
+        - Tutor
+      summary: "Desbloquear la siguiente pista del nivel"
+      description: "La primera pista de cada nivel es gratis; las siguientes cuestan granos."
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nivelId
+              properties:
+                nivelId:
+                  type: integer
+                  example: 1
+      responses:
+        "200":
+          description: "Pista desbloqueada"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Pista"
+        "402":
+          description: "Granos insuficientes"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Nivel bloqueado"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "No existe el nivel"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "No quedan pistas"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    Registro:
+      type: object
+      required:
+        - nombre
+        - email
+        - password
+      properties:
+        nombre:
+          type: string
+          example: ana
+        email:
+          type: string
+          example: "ana@correo.com"
+        password:
+          type: string
+          minLength: 6
+          example: secreto123
+    Login:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          example: "ana@correo.com"
+        password:
+          type: string
+          example: secreto123
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        email:
+          type: string
+        granos:
+          type: integer
+        creadoEn:
+          type: string
+          format: date-time
+    Sesion:
+      type: object
+      properties:
+        usuario:
+          "$ref": "#/components/schemas/Usuario"
+        token:
+          type: string
+    Insignia:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        obtenidaEn:
+          type: string
+          format: date-time
+    Perfil:
+      allOf:
+        - "$ref": "#/components/schemas/Usuario"
+        - type: object
+          properties:
+            insignias:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Insignia"
+    NivelResumen:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        concepto:
+          type: string
+        granos:
+          type: integer
+        totalPistas:
+          type: integer
+        completado:
+          type: boolean
+        desbloqueado:
+          type: boolean
+    Nivel:
+      type: object
+      description: "Formato de docs/contrato.md §3, más `totalPistas`."
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        concepto:
+          type: string
+        objetivo:
+          type: string
+        granos:
+          type: integer
+        pistas:
+          type: array
+          items:
+            type: string
+        totalPistas:
+          type: integer
+    Progreso:
+      type: object
+      properties:
+        nivelId:
+          type: integer
+        completado:
+          type: boolean
+        intentos:
+          type: integer
+        mejorAcciones:
+          type: integer
+          nullable: true
+        mejorLineas:
+          type: integer
+          nullable: true
+        completadoEn:
+          type: string
+          format: date-time
+          nullable: true
+    Resultado:
+      type: object
+      required:
+        - nivelId
+      properties:
+        nivelId:
+          type: integer
+          example: 1
+        exito:
+          type: boolean
+          default: true
+        acciones:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          example: 12
+        lineas:
+          type: integer
+          minimum: 0
+          example: 4
+        codigo:
+          type: string
+          description: "Código del estudiante (máx. 4000 caracteres)"
+    ResultadoGuardado:
+      type: object
+      properties:
+        completado:
+          type: boolean
+        primeraVez:
+          type: boolean
+        granosGanados:
+          type: integer
+        granos:
+          type: integer
+          description: "Saldo actual"
+        mejoroMarca:
+          type: boolean
+        insigniasNuevas:
+          type: array
+          items:
+            type: string
+    Granos:
+      type: object
+      properties:
+        granos:
+          type: integer
+        movimientos:
+          type: array
+          items:
+            type: object
+            properties:
+              cantidad:
+                type: integer
+              motivo:
+                type: string
+                enum:
+                  - nivel
+                  - pista
+                  - mejora
+                  - otro
+              nivelId:
+                type: integer
+                nullable: true
+              creadoEn:
+                type: string
+                format: date-time
+    Puesto:
+      type: object
+      properties:
+        puesto:
+          type: integer
+        usuarioId:
+          type: integer
+        nombre:
+          type: string
+        nivelesCompletados:
+          type: integer
+        accionesTotales:
+          type: integer
+        granosGanados:
+          type: integer
+    ConsultaTutor:
+      type: object
+      required:
+        - nivelId
+      properties:
+        nivelId:
+          type: integer
+          example: 4
+        codigo:
+          type: string
+          example: "for i in range(6):\n    sembar()"
+        error:
+          type: object
+          description: "El `error` del resultado de ejecutar (contrato §2)"
+          properties:
+            tipo:
+              type: string
+              example: NameError
+            linea:
+              type: integer
+              example: 2
+            mensaje:
+              type: string
+              example: "name 'sembar' is not defined"
+        pregunta:
+          type: string
+          description: "Pregunta libre del estudiante (máx. 500 caracteres)"
+    RespuestaTutor:
+      type: object
+      properties:
+        fuente:
+          type: string
+          enum:
+            - llm
+            - respaldo
+        mensaje:
+          type: string
+        error:
+          type: object
+          nullable: true
+          properties:
+            titulo:
+              type: string
+            explicacion:
+              type: string
+            sugerencia:
+              type: string
+            tipo:
+              type: string
+            linea:
+              type: integer
+              nullable: true
+        motivoRespaldo:
+          type: string
+          description: "Solo si fuente=respaldo y el LLM estaba configurado"
+    Pista:
+      type: object
+      properties:
+        indice:
+          type: integer
+        pista:
+          type: string
+        costo:
+          type: integer
+        granos:
+          type: integer
+          description: "Saldo después de pagar"
+        quedan:
+          type: integer
