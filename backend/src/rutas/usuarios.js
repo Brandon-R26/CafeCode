@@ -1,5 +1,5 @@
 import express from "express";
-import { asincrono, ErrorHttp, limitador, entero, idDeRuta } from "../util/http.js";
+import { asincrono, ErrorHttp, limitador, entero, idDeRuta, nivelIdDe } from "../util/http.js";
 import { registrarResultado } from "../progreso.js";
 import { hashPassword, verificarPassword, crearToken } from "../util/auth.js";
 
@@ -81,8 +81,8 @@ export function rutasUsuarios({ db, config, auth }) {
   // Registra que el estudiante superó (o intentó) un nivel; suma los granos la primera vez.
   r.post("/:id/progreso", auth.autenticar, asincrono(async (req, res) => {
     const id = propio(req);
-    const { nivelId, exito = true, acciones, lineas, codigo } = req.body ?? {};
-    if (!Number.isInteger(nivelId) || nivelId < 1) throw new ErrorHttp(400, "`nivelId` debe ser un entero positivo.");
+    const { exito = true, acciones, lineas, codigo } = req.body ?? {};
+    const nivelId = nivelIdDe(req.body?.nivelId);
     if (typeof exito !== "boolean") throw new ErrorHttp(400, "`exito` debe ser true o false.");
     const datos = {
       exito,

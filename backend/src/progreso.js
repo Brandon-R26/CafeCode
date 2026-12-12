@@ -14,6 +14,23 @@ export async function nivelDesbloqueado(c, usuarioId, nivelId) {
   return r.rowCount > 0;
 }
 
+/** Suma (o resta, si es negativa) granos y deja el movimiento en la bitácora. */
+async function ajustarGranos(c, usuarioId, cantidad, motivo, nivelId) {
+  if (!cantidad) return;
+  await c.query(
+    "INSERT INTO movimientos_granos (usuario_id, cantidad, motivo, nivel_id) VALUES ($1,$2,$3,$4)",
+    [usuarioId, cantidad, motivo, nivelId],
+  );
+  await c.query("UPDATE usuarios SET granos = granos + $2 WHERE id=$1", [usuarioId, cantidad]);
+}
+
+/** Textos de las pistas que el usuario ya desbloqueó en un nivel, en orden. */
+export async function pistasDesbloqueadas(db, usuarioId, nivelId, pistasDelNivel) {
+  const { rows } = await db.query(
+    "SELECT indice FROM pistas_usadas WHERE usuario_id=$1 AND nivel_id=$2 ORDER BY indice", [usuarioId, nivelId]);
+  return rows.map((r) => pistasDelNivel[r.indice]).filter(Boolean);
+}
+
 async function otorgarInsignias(c, usuarioId, codigos) {
   const nuevas = [];
   for (const codigo of codigos) {
@@ -65,13 +82,7 @@ export async function registrarResultado(db, usuarioId, nivelId, { exito, accion
     let insigniasNuevas = [];
     if (primeraVez) {
       granosGanados = nivel.granos;
-      if (granosGanados > 0) {
-        await c.query(
-          "INSERT INTO movimientos_granos (usuario_id, cantidad, motivo, nivel_id) VALUES ($1,$2,'nivel',$3)",
-          [usuarioId, granosGanados, nivelId],
-        );
-        await c.query("UPDATE usuarios SET granos = granos + $2 WHERE id=$1", [usuarioId, granosGanados]);
-      }
+      await ajustarGranos(c, usuarioId, granosGanados, "nivel", nivelId);
       const completados = Number((await c.query(
         "SELECT COUNT(*) AS n FROM progreso WHERE usuario_id=$1 AND completado", [usuarioId])).rows[0].n);
       const sinPistas = (await c.query(
@@ -106,10 +117,7 @@ export async function comprarPista(db, usuarioId, nivelId) {
     if (saldo < costo) throw new ErrorHttp(402, `Necesitas ${costo} granos para esta pista y tienes ${saldo}.`);
 
     await c.query("INSERT INTO pistas_usadas (usuario_id, nivel_id, indice, costo) VALUES ($1,$2,$3,$4)", [usuarioId, nivelId, indice, costo]);
-    if (costo > 0) {
-      await c.query("INSERT INTO movimientos_granos (usuario_id, cantidad, motivo, nivel_id) VALUES ($1,$2,'pista',$3)", [usuarioId, -costo, nivelId]);
-      await c.query("UPDATE usuarios SET granos = granos - $2 WHERE id=$1", [usuarioId, costo]);
-    }
+    await ajustarGranos(c, usuarioId, -costo, "pista", nivelId);
     return { indice, pista: pistas[indice], costo, granos: saldo - costo, quedan: pistas.length - indice - 1 };
   });
 }
