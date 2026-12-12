@@ -2,13 +2,13 @@ import { useRef, useState } from "react";
 import Lienzo from "../juego/Lienzo.jsx";
 import Editor from "./Editor.jsx";
 import Texto from "./Texto.jsx";
-import { ejecutar } from "../interprete/ejecutar.js";
+import { ejecutar, contarLineas } from "../interprete/ejecutar.js";
 import funciones from "../niveles/funciones.json";
 
 const VELOCIDADES = { lento: 600, normal: 300, rápido: 80 };
 
 // Pantalla de un nivel: lección, finca, editor, botón Ejecutar y resultado.
-export default function Nivel({ nivel, onSuperado, onVolver, onSiguiente }) {
+export default function Nivel({ nivel, onIntento, onVolver, onSiguiente }) {
   const escena = useRef(null);
   const editor = useRef(null);
   const [corriendo, setCorriendo] = useState(false);
@@ -41,7 +41,8 @@ export default function Nivel({ nivel, onSuperado, onVolver, onSiguiente }) {
     } else {
       editor.current.resaltar(null);
     }
-    if (r.exito) onSuperado(nivel);
+    // Los errores de Python también cuentan como intento; el backend solo suma granos en el primer éxito.
+    onIntento(nivel, { exito: Boolean(r.exito), acciones: Math.min(r.acciones.length, 1000), lineas: Math.min(contarLineas(codigo), 1000), codigo });
     setResultado(r);
   }
 

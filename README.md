@@ -31,6 +31,16 @@ docker compose up --build     # API + PostgreSQL
 
 Swagger en <http://localhost:3000/api/docs>. Detalles en [backend/README.md](backend/README.md).
 
+## Cómo correr el frontend (unido al backend)
+
+```bash
+cd frontend && npm install
+npm run dev                   # http://localhost:5173 ; /api se redirige a http://localhost:3000
+```
+
+Con el backend levantado, el juego pide iniciar sesión o registrarse y guarda progreso y granos en la API.
+Si la API corre en otro puerto: `API_URL=http://localhost:3100 npm run dev`.
+
 ## Equipo
 
 | Parte | Responsable |
