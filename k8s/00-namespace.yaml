@@ -1,0 +1,7 @@
+# CafeCode en Kubernetes (Rancher Desktop).
+# Todo el proyecto va en el namespace "cafecode". Aplicar la carpeta completa:
+#   kubectl --context rancher-desktop apply -f k8s/
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cafecode

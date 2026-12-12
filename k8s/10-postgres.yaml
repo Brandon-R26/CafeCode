@@ -1,0 +1,74 @@
+# 1. Base de datos: PostgreSQL con un volumen para que los datos sobrevivan a un reinicio del pod.
+# La API crea las tablas y carga los niveles sola al arrancar (backend/src/db.js y seed.js).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cafecode-db-datos
+  namespace: cafecode
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cafecode-db
+  namespace: cafecode
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # un solo pod a la vez usa el volumen
+  selector:
+    matchLabels:
+      app: cafecode-db
+  template:
+    metadata:
+      labels:
+        app: cafecode-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef: { name: cafecode-secretos, key: POSTGRES_USER }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: cafecode-secretos, key: POSTGRES_PASSWORD }
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef: { name: cafecode-secretos, key: POSTGRES_DB }
+            # Subcarpeta: el volumen trae "lost+found" y PostgreSQL necesita una carpeta vacía.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: cafecode-db-datos
+---
+# Service interno: la API llega a PostgreSQL por el nombre "cafecode-db".
+apiVersion: v1
+kind: Service
+metadata:
+  name: cafecode-db
+  namespace: cafecode
+spec:
+  selector:
+    app: cafecode-db
+  ports:
+    - port: 5432
+      targetPort: 5432
