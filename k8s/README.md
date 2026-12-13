@@ -6,7 +6,7 @@ Tres componentes en el namespace `cafecode`:
 |---|---|---|---|
 | PostgreSQL | `10-postgres.yaml` | `postgres:16-alpine` | Interno: `cafecode-db:5432` |
 | API (parte 3) | `20-api.yaml` | `brandonr26/cafecode-api:0.1.0` | <http://localhost:30091/api/docs> (Swagger) |
-| Juego (partes 1 y 2) | `30-web.yaml` | `brandonr26/cafecode-web:0.1.0` | <http://localhost:30090> |
+| Juego (partes 1 y 2) | `30-web.yaml` | `brandonr26/cafecode-web:0.2.0` | <http://localhost:30090> |
 
 `00-namespace.yaml`, `01-secret.yaml` (contraseñas y clave de tokens) y `02-configmap.yaml`
 (configuración de la API) van primero; por eso los archivos están numerados.

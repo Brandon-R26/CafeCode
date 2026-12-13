@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: brandonr26/cafecode-web:0.1.0
+          image: brandonr26/cafecode-web:0.2.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
