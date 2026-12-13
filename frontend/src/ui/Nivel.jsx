@@ -2,24 +2,74 @@ import { useEffect, useRef, useState } from "react";
 import Lienzo from "../juego/Lienzo.jsx";
 import Editor from "./Editor.jsx";
 import Texto from "./Texto.jsx";
+import Guia from "./Guia.jsx";
 import { ejecutar, contarLineas } from "../interprete/ejecutar.js";
 import funciones from "../niveles/funciones.json";
 import * as api from "../api.js";
 
 const VELOCIDADES = { lento: 600, normal: 300, rápido: 80 };
 
+// Cómo se ve cada acción en el indicador de paso a paso.
+const describir = (a) => (a.tipo === "mover" ? `mover("${a.dir}")` : `${a.tipo}()`);
+
+// Lo que el navegador recuerda entre visitas: la vista elegida y las guías ya vistas.
+const leer = (clave, defecto) => {
+  try {
+    return JSON.parse(localStorage.getItem(clave)) ?? defecto;
+  } catch {
+    return defecto;
+  }
+};
+const guardar = (clave, valor) => localStorage.setItem(clave, JSON.stringify(valor));
+
+// Pausa y paso a paso: la escena llama a control.esperar() antes de cada acción.
+function crearControl() {
+  return {
+    pausado: false,
+    despertar: null,
+    esperar() {
+      if (!this.pausado) return Promise.resolve();
+      return new Promise((r) => (this.despertar = r));
+    },
+    seguir() {
+      const d = this.despertar;
+      this.despertar = null;
+      d?.();
+    },
+  };
+}
+
 // Pantalla de un nivel: lección, finca, editor, botón Ejecutar y resultado.
 export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onVolver, onSiguiente }) {
   const escena = useRef(null);
   const editor = useRef(null);
-  const [corriendo, setCorriendo] = useState(false);
+  const control = useRef(crearControl());
+  const [fase, setFase] = useState("quieto"); // quieto | corriendo | pausado
   const [resultado, setResultado] = useState(null);
   const [velocidad, setVelocidad] = useState("normal");
+  const [modo, setModo] = useState(() => leer("cafecode.vista", "2d")); // 2d | 3d
+  const [lista, setLista] = useState(false); // la escena está lista para animar
+  const [paso, setPaso] = useState(null); // { i, total, texto }
+  const [guia, setGuia] = useState(() => nivel.guia?.length > 0 && !leer("cafecode.guias", []).includes(nivel.id));
+  const corriendo = fase !== "quieto";
 
-  async function correr() {
+  function cambiarModo(m) {
+    guardar("cafecode.vista", m);
+    setModo(m);
+  }
+
+  function terminarGuia() {
+    guardar("cafecode.guias", [...new Set([...leer("cafecode.guias", []), nivel.id])]);
+    setGuia(false);
+  }
+
+  async function correr(pasoAPaso = false) {
     const codigo = editor.current.codigo();
-    setCorriendo(true);
+    const ctl = control.current;
+    ctl.pausado = pasoAPaso;
+    setFase(pasoAPaso ? "pausado" : "corriendo");
     setResultado(null);
+    setPaso(null);
     escena.current.cargar(nivel);
 
     let r;
@@ -31,9 +81,15 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
 
     const completo = await escena.current.animar(r.acciones, {
       ms: VELOCIDADES[velocidad],
-      alPaso: (a) => editor.current.resaltar(a.linea),
+      control: { esperar: () => (ctl.pausado && setFase("pausado"), ctl.esperar()) },
+      alPaso: (a, i) => {
+        if (!ctl.pausado) setFase("corriendo");
+        editor.current.resaltar(a.linea);
+        const quien = a.quien ? ` (trabajador ${a.quien})` : "";
+        setPaso({ i: i + 1, total: r.acciones.length, texto: `${describir(a)}${quien} · línea ${a.linea}` });
+      },
     });
-    setCorriendo(false);
+    setFase("quieto");
     if (!completo) return; // lo detuvieron
 
     if (r.error) {
@@ -44,13 +100,24 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
     }
     // Los errores de Python también cuentan como intento; el backend solo suma granos en el primer éxito.
     onIntento(nivel, { exito: Boolean(r.exito), acciones: Math.min(r.acciones.length, 1000), lineas: Math.min(contarLineas(codigo), 1000), codigo });
-    setResultado(r);
+    setResultado({ ...r, lineasCodigo: contarLineas(codigo) });
   }
 
+  const pausar = () => (control.current.pausado = true);
+  function continuar() {
+    control.current.pausado = false;
+    setFase("corriendo");
+    control.current.seguir();
+  }
+  const unPaso = () => control.current.seguir(); // sigue pausado: avanza solo una acción
+
   function detener() {
-    escena.current.cargar(nivel);
+    escena.current.cargar(nivel); // cambia la corrida: la animación en curso se corta
+    control.current.pausado = false;
+    control.current.seguir();
     editor.current.resaltar(null);
-    setCorriendo(false);
+    setPaso(null);
+    setFase("quieto");
   }
 
   function reiniciar() {
@@ -59,6 +126,9 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
     setResultado(null);
   }
 
+  // Al salir del nivel, una animación pausada no debe quedarse esperando.
+  useEffect(() => () => control.current.seguir(), []);
+
   return (
     <div className="nivel">
       <header className="barra">
@@ -66,6 +136,11 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
         <h1>
           Nivel {nivel.id}: {nivel.titulo} <span className="concepto">{nivel.concepto}</span>
         </h1>
+        {nivel.guia?.length > 0 && (
+          <button className="enlace" onClick={() => setGuia(true)} disabled={corriendo}>
+            ¿Cómo se juega?
+          </button>
+        )}
         <span className="granos">☕ {nivel.granos} granos</span>
       </header>
 
@@ -82,16 +157,18 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
             {p.codigo && <pre>{p.codigo}</pre>}
           </details>
         ))}
-        <h3>Órdenes que conoce tu trabajador</h3>
-        <ul className="fichas">
-          {nivel.funciones.map((n) =>
-            funciones[n] ? (
-              <li key={n}>
-                <code>{funciones[n].firma}</code> — {funciones[n].descripcion}
-              </li>
-            ) : null,
-          )}
-        </ul>
+        <div data-guia="fichas">
+          <h3>Órdenes que conoce tu trabajador</h3>
+          <ul className="fichas">
+            {nivel.funciones.map((n) =>
+              funciones[n] ? (
+                <li key={n}>
+                  <code>{funciones[n].firma}</code> — {funciones[n].descripcion}
+                </li>
+              ) : null,
+            )}
+          </ul>
+        </div>
         <Ayuda
           nivelId={nivel.id}
           granos={granos}
@@ -102,15 +179,38 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
       </aside>
 
       <section className="centro">
-        <Lienzo nivel={nivel} escenaRef={escena} />
-        <p className="brujula">⬆ norte · ⬇ sur · ➡ este · ⬅ oeste</p>
+        <div className="vista-cabeza">
+          <div className="selector-vista" role="group" aria-label="Vista de la finca">
+            {["2d", "3d"].map((m) => (
+              <button key={m} className={modo === m ? "activo" : ""} aria-pressed={modo === m} disabled={corriendo} onClick={() => cambiarModo(m)}>
+                {m.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          {modo === "3d" && <span className="nota">Arrastra para girar · rueda para acercar</span>}
+        </div>
+        <div className="marco-finca" data-guia="finca">
+          <Lienzo key={modo} modo={modo} nivel={nivel} escenaRef={escena} onLista={setLista} />
+          {!lista && <p className="cargando-finca">Cargando la finca…</p>}
+        </div>
+        <p className="brujula" data-guia="brujula">
+          ⬆ norte · ⬇ sur · ➡ este · ⬅ oeste
+        </p>
+        {paso && (
+          <p className="paso" role="status">
+            Paso {paso.i} de {paso.total}: <code>{paso.texto}</code>
+          </p>
+        )}
         {resultado && <Resultado r={resultado} nivel={nivel} onSiguiente={onSiguiente} />}
       </section>
 
       <section className="codigo">
-        <Editor ref={editor} codigoInicial={nivel.codigoInicial ?? ""} />
+        <div data-guia="editor">
+          <Editor ref={editor} codigoInicial={nivel.codigoInicial ?? ""} />
+        </div>
         {nivel.fragmentos?.length > 0 && (
-          <div className="fragmentos">
+          <div className="fragmentos" data-guia="botones">
+            <span>Escribir:</span>
             {nivel.fragmentos.map((f) => (
               <button key={f.etiqueta} disabled={corriendo} onClick={() => editor.current.insertar(f.codigo)}>
                 {f.etiqueta}
@@ -118,16 +218,27 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
             ))}
           </div>
         )}
-        <div className="acciones">
-          {corriendo ? (
-            <button className="principal" onClick={detener}>
-              ■ Detener
-            </button>
-          ) : (
-            <button className="principal" onClick={correr}>
-              ▶ Ejecutar
-            </button>
+        <div className="acciones" data-guia="ejecutar">
+          {fase === "quieto" && (
+            <>
+              <button className="principal" onClick={() => correr()} disabled={!lista}>
+                ▶ Ejecutar
+              </button>
+              <button onClick={() => correr(true)} disabled={!lista} title="Ejecuta una acción a la vez">
+                ⏭ Paso a paso
+              </button>
+            </>
           )}
+          {fase === "corriendo" && <button onClick={pausar}>⏸ Pausar</button>}
+          {fase === "pausado" && (
+            <>
+              <button className="principal" onClick={unPaso}>
+                ⏭ Siguiente paso
+              </button>
+              <button onClick={continuar}>▶ Continuar</button>
+            </>
+          )}
+          {corriendo && <button onClick={detener}>■ Detener</button>}
           <button onClick={reiniciar} disabled={corriendo}>
             Reiniciar código
           </button>
@@ -142,6 +253,8 @@ export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onV
         </div>
         {nivel.maxLineas && <p className="nota">Máximo {nivel.maxLineas} líneas (sin contar comentarios ni líneas vacías).</p>}
       </section>
+
+      {guia && lista && <Guia pasos={nivel.guia} onTerminar={terminarGuia} />}
     </div>
   );
 }
@@ -159,13 +272,34 @@ function Resultado({ r, nivel, onSiguiente }) {
         </>
       ) : r.exito ? (
         <>
-          <strong>¡Nivel superado! +{nivel.granos} granos ☕</strong>
+          <strong className="superado-titulo">☕ ¡Nivel {nivel.id} superado!</strong>
           {nivel.aprendiste && (
-            <p>
-              <Texto>{nivel.aprendiste}</Texto>
-            </p>
+            <div className="aprendiste">
+              <span>Aprendiste</span>
+              <p>
+                <Texto>{nivel.aprendiste}</Texto>
+              </p>
+            </div>
           )}
-          {onSiguiente && <button onClick={onSiguiente}>Siguiente nivel →</button>}
+          <div className="estadisticas">
+            <div>
+              <strong>{r.lineasCodigo}</strong>
+              <span>líneas</span>
+            </div>
+            <div>
+              <strong>{r.acciones.length}</strong>
+              <span>pasos</span>
+            </div>
+            <div>
+              <strong>+{nivel.granos}</strong>
+              <span>granos</span>
+            </div>
+          </div>
+          {onSiguiente && (
+            <button className="principal" onClick={onSiguiente}>
+              Siguiente nivel →
+            </button>
+          )}
         </>
       ) : (
         <>

@@ -180,6 +180,8 @@ export default function App() {
           <p className="nota">Nadie ha completado un nivel todavía. ¡Sé el primero!</p>
         )}
       </section>
+
+      <p className="creditos">Gráficos: Kenney (Tiny Farm, Nature Kit, Blocky Characters) · CC0 · kenney.nl</p>
     </main>
   );
 }
