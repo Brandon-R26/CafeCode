@@ -41,6 +41,15 @@ npm run dev                   # http://localhost:5173 ; /api se redirige a http:
 Con el backend levantado, el juego pide iniciar sesión o registrarse y guarda progreso y granos en la API.
 Si la API corre en otro puerto: `API_URL=http://localhost:3100 npm run dev`.
 
+## Todo junto en Docker
+
+`docker compose up --build` levanta también el juego (imagen `frontend/Dockerfile`: build de Vite
+servido con nginx, que reenvía `/api` a la API). Juego en <http://localhost:8080>.
+
+```bash
+docker build -t TU_USUARIO/cafecode-web:0.1.0 frontend   # imagen web para Docker Hub / Kubernetes
+```
+
 ## Equipo
 
 | Parte | Responsable |

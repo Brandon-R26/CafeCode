@@ -40,3 +40,7 @@ export const entrar = (email, password) => pedir("/usuarios/login", { metodo: "P
 export const yo = () => pedir("/usuarios/me");
 export const progreso = (id) => pedir(`/usuarios/${id}/progreso`);
 export const reportar = (id, datos) => pedir(`/usuarios/${id}/progreso`, { metodo: "POST", cuerpo: datos });
+export const nivel = (id) => pedir(`/niveles/${id}`);
+export const pista = (nivelId) => pedir("/tutor/pista", { metodo: "POST", cuerpo: { nivelId } });
+export const tutor = (datos) => pedir("/tutor/consulta", { metodo: "POST", cuerpo: datos });
+export const ranking = () => pedir("/ranking?limite=10");

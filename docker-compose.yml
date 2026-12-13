@@ -1,4 +1,5 @@
-# Levanta la API y PostgreSQL:   docker compose up --build
+# Levanta el juego, la API y PostgreSQL:   docker compose up --build
+# Juego: http://localhost:8080
 # Swagger: http://localhost:3000/api/docs
 services:
   db:
@@ -38,6 +39,17 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-}
     ports:
       - "3000:3000"
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: cafecode-web
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:3000
+    ports:
+      - "8080:80"
     restart: unless-stopped
 
 volumes:

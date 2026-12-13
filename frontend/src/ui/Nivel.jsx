@@ -1,14 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Lienzo from "../juego/Lienzo.jsx";
 import Editor from "./Editor.jsx";
 import Texto from "./Texto.jsx";
 import { ejecutar, contarLineas } from "../interprete/ejecutar.js";
 import funciones from "../niveles/funciones.json";
+import * as api from "../api.js";
 
 const VELOCIDADES = { lento: 600, normal: 300, rápido: 80 };
 
 // Pantalla de un nivel: lección, finca, editor, botón Ejecutar y resultado.
-export default function Nivel({ nivel, onIntento, onVolver, onSiguiente }) {
+export default function Nivel({ nivel, granos, onGranos, onFallo, onIntento, onVolver, onSiguiente }) {
   const escena = useRef(null);
   const editor = useRef(null);
   const [corriendo, setCorriendo] = useState(false);
@@ -91,6 +92,13 @@ export default function Nivel({ nivel, onIntento, onVolver, onSiguiente }) {
             ) : null,
           )}
         </ul>
+        <Ayuda
+          nivelId={nivel.id}
+          granos={granos}
+          onGranos={onGranos}
+          onFallo={onFallo}
+          contexto={() => ({ codigo: editor.current.codigo(), error: resultado?.error ?? null })}
+        />
       </aside>
 
       <section className="centro">
@@ -167,5 +175,82 @@ function Resultado({ r, nivel, onSiguiente }) {
       )}
       {r.salida && <pre className="salida">{r.salida}</pre>}
     </div>
+  );
+}
+
+// Pistas (las compra el backend con granos) y tutor de IA.
+function Ayuda({ nivelId, granos, onGranos, onFallo, contexto }) {
+  const [pistas, setPistas] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [respuesta, setRespuesta] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  useEffect(() => {
+    api.nivel(nivelId).then((d) => (setPistas(d.pistas), setTotal(d.totalPistas)), (e) => setAviso(e.message));
+  }, [nivelId]);
+
+  async function llamar(fn) {
+    setOcupado(true);
+    setAviso(null);
+    try {
+      await fn();
+    } catch (e) {
+      if (e.estado === 401) return onFallo(e);
+      setAviso(e.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const pedirPista = () =>
+    llamar(async () => {
+      const r = await api.pista(nivelId);
+      setPistas((p) => [...p, r.pista]);
+      onGranos(r.granos);
+    });
+
+  function preguntar(e) {
+    e.preventDefault();
+    const pregunta = new FormData(e.currentTarget).get("pregunta").trim();
+    llamar(async () => {
+      const r = await api.tutor({ nivelId, ...contexto(), ...(pregunta && { pregunta }) });
+      setRespuesta(r.mensaje);
+    });
+  }
+
+  return (
+    <section className="ayuda" aria-labelledby="titulo-ayuda">
+      <h3 id="titulo-ayuda">¿Atorado?</h3>
+      {pistas.length > 0 && (
+        <ol className="pistas">
+          {pistas.map((p) => (
+            <li key={p}>
+              <Texto>{p}</Texto>
+            </li>
+          ))}
+        </ol>
+      )}
+      <button onClick={pedirPista} disabled={ocupado || pistas.length >= total}>
+        {pistas.length >= total ? "Ya tienes todas las pistas" : `Pedir pista ${pistas.length + 1} de ${total}`}
+      </button>
+      <p className="nota">La primera pista es gratis; las demás cuestan granos. Tienes ☕ {granos}.</p>
+
+      <form className="tutor" onSubmit={preguntar}>
+        <label htmlFor="pregunta">Pregúntale al tutor (usa tu código y tu último error)</label>
+        <textarea id="pregunta" name="pregunta" rows={2} maxLength={500} placeholder="Opcional: ¿qué no entiendes?" />
+        <button disabled={ocupado}>{ocupado ? "Pensando…" : "Preguntar al tutor"}</button>
+      </form>
+      {respuesta && (
+        <p className="respuesta-tutor" role="status">
+          <Texto>{respuesta}</Texto>
+        </p>
+      )}
+      {aviso && (
+        <p className="error" role="alert">
+          {aviso}
+        </p>
+      )}
+    </section>
   );
 }
